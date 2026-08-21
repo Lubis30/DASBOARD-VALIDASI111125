@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Konfirmasi Nama</title>
+<title>KONFIRMASI NAMA  — VALIDASI NAMA VA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/tesseract.min.js"></script>
@@ -240,6 +240,25 @@
   }
   .clear-img:hover{border-color:var(--bad);color:#ffb3ba;}
 
+  .candidates{margin-top:14px;}
+  .candidates-label{font-size:10.5px;letter-spacing:0.5px;color:var(--ink-faint);margin-bottom:8px;font-family:'Inter',sans-serif;}
+  .candidates-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .candidate-chip{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-dim);
+    background:#060c1a;border:1px solid var(--line-blue);border-radius:8px;
+    padding:7px 11px;cursor:pointer;transition:all .18s;
+  }
+  .candidate-chip:hover{border-color:var(--gold);color:var(--gold-light);}
+  .candidate-chip.picked{border-color:var(--gold);color:var(--gold-light);background:rgba(212,175,55,0.08);}
+
+  #rawTextDetails{margin-top:14px;border-top:1px dashed var(--line-blue);padding-top:12px;}
+  #rawTextDetails summary{font-size:10.5px;}
+  .raw-text-box{
+    margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.7;
+    color:var(--ink-faint);background:#060c1a;border:1px solid var(--line-blue);border-radius:10px;
+    padding:12px 14px;white-space:pre-wrap;word-break:break-word;max-height:180px;overflow-y:auto;
+  }
+
   .btn-main{
     width:100%;margin-top:24px;padding:16px;border:1px solid rgba(255,246,220,0.5);border-radius:12px;
     background:linear-gradient(180deg, var(--gold-shine) 0%, var(--gold-light) 22%, var(--gold) 55%, var(--gold-dim) 100%);
@@ -341,7 +360,7 @@
         <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-4z" stroke="#1a0f02" stroke-width="1.6"/><path d="M8.5 12l2.3 2.3L15.5 9.5" stroke="#1a0f02" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <div>
-        <h1>VERIFIKASI</h1>
+        <h1>KONFIRMASI NAMA</h1>
         <p>Konfirmasi Nama Virtual Account — cocokkan nama Admin dengan hasil masking di layar bank</p>
       </div>
     </div>
@@ -397,8 +416,16 @@
         <img id="imgPreview">
         <div class="ocr-status" id="ocrStatus"><span class="ocr-spin"></span><span id="ocrStatusText">Membaca teks dari gambar…</span></div>
         <button class="clear-img" id="clearImgBtn" style="display:none;">✕ Hapus gambar &amp; mulai ulang</button>
-        <label>Nama Validasi (hasil baca, bisa diedit bila kurang tepat)</label>
+        <label>Nama Validasi (baris masking terdeteksi otomatis — bisa diedit bila kurang tepat)</label>
         <textarea id="ocrText" placeholder="Hasil pembacaan foto akan muncul di sini…"></textarea>
+        <div class="candidates" id="candidatesWrap" style="display:none;">
+          <div class="candidates-label">Baris lain yang mengandung pola masking (klik jika deteksi salah pilih):</div>
+          <div class="candidates-list" id="candidatesList"></div>
+        </div>
+        <details id="rawTextDetails" style="display:none;">
+          <summary>Lihat seluruh teks hasil OCR (mentah)</summary>
+          <div class="raw-text-box" id="rawTextBox"></div>
+        </details>
       </div>
 
       <div class="tab-panel" id="panel-manual">
@@ -528,12 +555,132 @@ clearImgBtn.addEventListener('click', ()=>{
   ocrText.value = '';
   ocrStatus.style.display = 'none';
   fileInput.value = '';
+  document.getElementById('candidatesWrap').style.display = 'none';
+  document.getElementById('rawTextDetails').style.display = 'none';
 });
+
+const candidatesWrap = document.getElementById('candidatesWrap');
+const candidatesList = document.getElementById('candidatesList');
+const rawTextDetails = document.getElementById('rawTextDetails');
+const rawTextBox = document.getElementById('rawTextBox');
+
+// Common non-name tokens that sometimes get merged into the masked cluster
+// (labels, punctuation-noise, currency, platform words) — used to trim the
+// edges of a detected cluster so we don't drag in "KONFIRMASI", "REKENING", etc.
+const NOISE_WORDS = new Set([
+  'KONFIRMASI','APAKAH','DATA','DIBAWAH','DI','BAWAH','SUDAH','BENAR','BONAR','DAN','ANDA',
+  'AKAN','MELANJUTKAN','TRANSAKSI','BCA','VIRTUAL','ACCOUNT','RINCIAN','TAGIHAN','TAGI',
+  'DARI','REKENING','DARIREKENING','NOMINAL','BAYAR','BAYER','TOTAL','TOTALBAYER','IDR',
+  'IN','INO','NO','LOGOUT','INDIVIDUAL','TRANSFER','KE','JUMLAH','LANJUTKAN','BATAL',
+  'PERUSAHAAN','PRODUK','TANGGAL','JAM','NAMA','DANA','OVO','GOPAY','LINKAJA','SHOPEEPAY',
+  'QRIS','VA'
+]);
+
+// A token counts as a "masked" fragment if it contains 2+ consecutive X's
+// (e.g. UJAXX, SARXXXXXX, KX, ADIXXX, WAHXXXX, RAGXX, FAUXXX).
+function isMaskedToken(tok){
+  return /X{2,}/i.test(tok);
+}
+
+// Known prefix codes that typically precede the masked name (bank/e-wallet
+// virtual account prefixes). Not required, but boosts cluster confidence.
+const PREFIX_WORDS = new Set(['DNID','DNIB','QRIS','OVO','GOPAY','DANA','LINKAJA','SHOPEEPAY']);
+
+// Extract clusters of consecutive "name-like" tokens around masked tokens,
+// ignoring line breaks (OCR on tightly-kerned bank UIs often merges the whole
+// screen into one paragraph). We scan the full token stream, and whenever we
+// see a masked token, we grow a window left/right while neighbors still look
+// like name fragments (short, alphabetic/mask, not a known noise word).
+function tokenize(rawText){
+  return rawText
+    .replace(/[^\w.]+/g, ' ')   // keep word chars only (drop stray punctuation/symbols)
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function looksLikeNameFragment(tok){
+  const upper = tok.toUpperCase();
+  if(NOISE_WORDS.has(upper)) return false;
+  if(/^\d+$/.test(upper)) return false;           // pure numbers (VA number, amounts)
+  if(upper.length > 12) return false;              // long merged junk
+  return /^[A-Z0-9]+$/.test(upper);
+}
+
+function findMaskedClusters(rawText){
+  const tokens = tokenize(rawText).map(t => t.toUpperCase());
+  const maskedIdx = [];
+  tokens.forEach((t, i) => { if(isMaskedToken(t)) maskedIdx.push(i); });
+  if(maskedIdx.length === 0) return [];
+
+  // Group masked indices that are close together (within 4 tokens) into runs.
+  const runs = [];
+  let current = [maskedIdx[0]];
+  for(let k=1;k<maskedIdx.length;k++){
+    if(maskedIdx[k] - current[current.length-1] <= 4){
+      current.push(maskedIdx[k]);
+    }else{
+      runs.push(current);
+      current = [maskedIdx[k]];
+    }
+  }
+  runs.push(current);
+
+  const clusters = runs.map(run => {
+    let start = run[0], end = run[run.length-1];
+    // grow left
+    while(start > 0 && looksLikeNameFragment(tokens[start-1]) && (start-1 >= run[0]-3)){
+      start--;
+    }
+    // grow right
+    while(end < tokens.length-1 && looksLikeNameFragment(tokens[end+1]) && (end+1 <= run[run.length-1]+3)){
+      end++;
+    }
+    const maskedCount = run.length;
+    const words = tokens.slice(start, end+1);
+    const text = words.join(' ');
+    const score = maskedCount + (words.some(w=>PREFIX_WORDS.has(w)) ? 0.5 : 0);
+    return {text, score, maskedCount};
+  });
+
+  // Dedupe identical clusters, sort best first.
+  const seen = new Set();
+  return clusters
+    .filter(c => {
+      if(seen.has(c.text)) return false;
+      seen.add(c.text);
+      return true;
+    })
+    .sort((a,b) => b.score - a.score)
+    .map(c => c.text);
+}
+
+function renderCandidates(candidates, picked){
+  candidatesList.innerHTML = '';
+  if(candidates.length <= 1){
+    candidatesWrap.style.display = 'none';
+    return;
+  }
+  candidatesWrap.style.display = 'block';
+  candidates.forEach(line=>{
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'candidate-chip' + (line === picked ? ' picked' : '');
+    chip.textContent = line;
+    chip.addEventListener('click', ()=>{
+      ocrText.value = line;
+      document.querySelectorAll('.candidate-chip').forEach(c=>c.classList.remove('picked'));
+      chip.classList.add('picked');
+    });
+    candidatesList.appendChild(chip);
+  });
+}
 
 async function runOCR(file){
   ocrStatus.style.display = 'flex';
   ocrStatusText.textContent = 'Membaca teks dari gambar…';
   ocrText.value = '';
+  candidatesWrap.style.display = 'none';
+  rawTextDetails.style.display = 'none';
   try{
     const result = await Tesseract.recognize(file, 'eng', {
       logger: m=>{
@@ -542,9 +689,26 @@ async function runOCR(file){
         }
       }
     });
-    let text = (result.data.text || '').trim();
-    ocrStatusText.textContent = 'Selesai membaca. Silakan periksa & sesuaikan teks di bawah bila perlu.';
-    ocrText.value = text || '(tidak ada teks terbaca — silakan ketik manual)';
+    const text = (result.data.text || '').trim();
+
+    if(!text){
+      ocrStatusText.textContent = 'Tidak ada teks terbaca. Silakan ketik manual di bawah.';
+      ocrText.value = '';
+      return;
+    }
+
+    rawTextBox.textContent = text;
+    rawTextDetails.style.display = 'block';
+
+    const candidates = findMaskedClusters(text);
+    if(candidates.length > 0){
+      ocrText.value = candidates[0];
+      ocrStatusText.textContent = 'Nama masking terdeteksi otomatis. Periksa & sesuaikan bila perlu.';
+      renderCandidates(candidates, candidates[0]);
+    }else{
+      ocrText.value = text;
+      ocrStatusText.textContent = 'Tidak ada pola masking terdeteksi — seluruh teks ditampilkan, silakan pilih/sunting bagian nama.';
+    }
   }catch(err){
     ocrStatusText.textContent = 'Gagal membaca otomatis. Silakan ketik teksnya secara manual di bawah.';
     console.error(err);
