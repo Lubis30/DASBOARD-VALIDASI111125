@@ -48,7 +48,6 @@
     padding:44px 20px 70px;
     position:relative;
   }
-  /* subtle noise / vignette overlay for material realism */
   body::before{
     content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
     background-image:
@@ -62,7 +61,6 @@
   }
   .wrap{max-width:1200px;margin:0 auto;position:relative;z-index:1;}
 
-  /* ---------- HERO ---------- */
   .hero{
     display:flex;align-items:center;justify-content:space-between;
     gap:26px;flex-wrap:wrap;
@@ -106,7 +104,6 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);
   }
 
-  /* ---------- GRID ---------- */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
   @media (max-width:920px){.grid{grid-template-columns:1fr;}}
 
@@ -182,7 +179,6 @@
   summary::-webkit-details-marker{display:none;}
   summary::before{content:"⚜";font-size:13px;}
 
-  /* ---------- TABS (menu) ---------- */
   .tabs{
     display:flex;gap:6px;margin-bottom:20px;padding:5px;
     background:#060c1a;border:1px solid var(--line-blue);border-radius:14px;
@@ -203,7 +199,6 @@
   .tab-panel{display:none;}
   .tab-panel.active{display:block;}
 
-  /* ---------- DROPZONE / PASTE AREA ---------- */
   .dropzone{
     border:2px dashed var(--line-blue);border-radius:14px;padding:34px 18px;
     text-align:center;cursor:pointer;transition:border-color .2s, background .2s, transform .15s;
@@ -270,7 +265,6 @@
   .btn-main:hover{transform:translateY(-2px);box-shadow:0 18px 36px -10px rgba(212,175,55,0.7), 0 0 50px -12px rgba(61,107,214,0.7), inset 0 1px 0 rgba(255,255,255,0.7);}
   .btn-main:active{transform:translateY(0);}
 
-  /* ---------- RESULT ---------- */
   .result-wrap{grid-column:1/-1;margin-top:30px;display:none;}
   .result-card{
     background:linear-gradient(165deg, var(--bg-panel-3), var(--bg-panel) 65%);
@@ -282,7 +276,7 @@
     content:"";position:absolute;top:0;left:0;right:0;height:3px;
     background:linear-gradient(90deg, var(--blue-royal), var(--gold), var(--blue-royal));
   }
-  .seal-row{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-bottom:30px;}
+  .seal-row{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-bottom:22px;}
   .seal{
     width:84px;height:84px;border-radius:50%;flex-shrink:0;
     display:flex;align-items:center;justify-content:center;position:relative;
@@ -301,10 +295,30 @@
   @keyframes pulseOk{0%,100%{box-shadow:0 0 0 5px rgba(79,174,106,0.12),0 0 26px rgba(127,232,158,0.35);}50%{box-shadow:0 0 0 9px rgba(79,174,106,0.08),0 0 48px rgba(127,232,158,0.7);}}
   @keyframes pulseBad{0%,100%{box-shadow:0 0 0 5px rgba(226,39,58,0.12),0 0 26px rgba(226,39,58,0.35);}50%{box-shadow:0 0 0 9px rgba(226,39,58,0.08),0 0 48px rgba(226,39,58,0.7);}}
   .seal svg{width:38px;height:38px;}
-  .verdict-title{font-family:'Cinzel',serif;font-size:24px;letter-spacing:1.5px;margin:0 0 6px;}
+  .verdict-title{font-family:'Cinzel',serif;font-size:24px;letter-spacing:1.5px;margin:0 0 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
   .verdict-title.valid{color:var(--ok-glow);text-shadow:0 0 20px rgba(127,232,158,0.35);}
   .verdict-title.invalid{color:var(--bad);text-shadow:0 0 20px rgba(226,39,58,0.4);}
   .verdict-sub{color:var(--ink-dim);font-size:14px;margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;}
+  .match-badge{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.5px;
+    padding:4px 12px;border-radius:999px;border:1px solid var(--line-strong);
+    background:rgba(212,175,55,0.08);color:var(--gold-light);font-weight:600;
+  }
+
+  .legend-row{
+    display:flex;flex-wrap:wrap;gap:14px 22px;margin-bottom:18px;
+    padding:12px 16px;border:1px solid var(--line-blue);border-radius:12px;
+    background:rgba(6,12,26,0.5);
+  }
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-dim);font-family:'Inter',sans-serif;}
+  .legend-swatch{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:20px;height:18px;padding:0 4px;border-radius:4px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+  }
+  .legend-swatch.eq{background:rgba(255,255,255,0.06);color:var(--ink);border:1px solid var(--line-blue);}
+  .legend-swatch.mask{background:rgba(212,175,55,0.2);color:var(--gold-light);border-bottom:2px dotted var(--gold-dim);}
+  .legend-swatch.diff{background:rgba(226,39,58,0.25);color:#ffb3ba;}
 
   .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:26px;}
   @media (max-width:760px){.compare-grid{grid-template-columns:1fr;}}
@@ -316,23 +330,24 @@
     box-shadow:inset 0 2px 8px rgba(0,0,0,0.55);
   }
   .ch-eq{color:var(--ink);}
+  .ch-mask{background:rgba(212,175,55,0.20);color:var(--gold-light);padding:1px 3px;border-radius:3px;border-bottom:2px dotted var(--gold-dim);}
   .ch-del{background:rgba(226,39,58,0.25);color:#ffb3ba;text-decoration:line-through;padding:1px 3px;border-radius:3px;}
-  .ch-add{background:rgba(212,175,55,0.25);color:var(--gold-light);padding:1px 3px;border-radius:3px;}
+  .ch-add{background:rgba(226,39,58,0.32);color:#ffd0d4;padding:1px 3px;border-radius:3px;box-shadow:0 0 0 1px rgba(226,39,58,0.4);}
 
   .diff-list{margin-top:6px;}
   .diff-item{
-    border:1px solid var(--line-blue);border-radius:12px;margin-bottom:12px;
-    background:linear-gradient(165deg, rgba(61,107,214,0.10), rgba(61,107,214,0.02));
+    border:1px solid rgba(226,39,58,0.35);border-radius:12px;margin-bottom:12px;
+    background:linear-gradient(165deg, rgba(226,39,58,0.08), rgba(226,39,58,0.02));
     overflow:hidden;
     box-shadow:0 8px 20px -14px rgba(0,0,0,0.7);
   }
   .diff-item .seg-head{
     display:flex;align-items:center;gap:9px;padding:11px 16px;
-    font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dim);
-    border-bottom:1px dashed var(--line-blue);font-weight:700;
-    background:rgba(212,175,55,0.03);
+    font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:#ffb3ba;
+    border-bottom:1px dashed rgba(226,39,58,0.3);font-weight:700;
+    background:rgba(226,39,58,0.05);
   }
-  .diff-item .seg-head .bullet{color:var(--gold);font-size:13px;}
+  .diff-item .seg-head .bullet{color:var(--bad);font-size:13px;}
   .seg-body{display:grid;grid-template-columns:1fr 1fr;}
   @media (max-width:600px){.seg-body{grid-template-columns:1fr;}}
   .seg-cell{padding:13px 16px;}
@@ -341,7 +356,7 @@
   .seg-cell .seg-label{font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px;}
   .seg-cell.admin .seg-label{color:#8fb3ff;}
   .seg-cell.check .seg-label{color:var(--gold-light);}
-  .seg-cell .seg-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--ink);word-break:break-word;}
+  .seg-cell .seg-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--ink);word-break:break-word;line-height:1.9;}
   .empty-note{color:var(--ink-dim);font-size:13.5px;font-style:italic;font-family:'Cormorant Garamond',serif;}
 
   .footer-note{
@@ -369,7 +384,6 @@
 
   <div class="grid">
 
-    <!-- ============ CARD 1: NAMA ADMIN ============ -->
     <div class="card">
       <p class="card-num">Bagian Satu</p>
       <h2>Nama Di Admin</h2>
@@ -394,7 +408,6 @@
       </details>
     </div>
 
-    <!-- ============ CARD 2: NAMA VALIDASI ============ -->
     <div class="card">
       <p class="card-num">Bagian Dua</p>
       <h2>Nama Validasi</h2>
@@ -436,7 +449,6 @@
       <button class="btn-main" id="validateBtn">Validasi Sekarang</button>
     </div>
 
-    <!-- ============ RESULT ============ -->
     <div class="result-wrap" id="resultWrap">
       <div class="result-card">
         <div class="seal-row">
@@ -445,6 +457,12 @@
             <p class="verdict-title" id="verdictTitle"></p>
             <p class="verdict-sub" id="verdictSub"></p>
           </div>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-swatch eq">Aa</span> Cocok persis</span>
+          <span class="legend-item"><span class="legend-swatch mask">X</span> Tertutup masking bank (dianggap cocok)</span>
+          <span class="legend-item"><span class="legend-swatch diff">Aa</span> Benar-benar berbeda / hilang</span>
         </div>
 
         <div class="compare-grid">
@@ -458,7 +476,7 @@
           </div>
         </div>
 
-        <div class="label" style="margin-bottom:12px;">Rincian Perbedaan Per Segmen</div>
+        <div class="label" style="margin-bottom:12px;">Segmen Yang Berbeda</div>
         <div class="diff-list" id="diffList"></div>
       </div>
     </div>
@@ -510,8 +528,6 @@ fileInput.addEventListener('change', e=>{
   if(e.target.files[0]) handleFile(e.target.files[0]);
 });
 
-// Paste support: works when the dropzone (or anywhere on the upload panel) is focused,
-// so a user can simply click the box and hit Ctrl+V after copying a screenshot.
 function handlePasteEvent(e){
   const items = (e.clipboardData || window.clipboardData)?.items;
   if(!items) return;
@@ -529,8 +545,6 @@ function handlePasteEvent(e){
 }
 dropzone.addEventListener('paste', handlePasteEvent);
 document.addEventListener('paste', function(e){
-  // Only auto-capture global paste when the "upload" tab is active,
-  // so it doesn't interfere with typing in the manual-text tab.
   const uploadActive = document.getElementById('panel-upload').classList.contains('active');
   if(uploadActive) handlePasteEvent(e);
 });
@@ -564,9 +578,6 @@ const candidatesList = document.getElementById('candidatesList');
 const rawTextDetails = document.getElementById('rawTextDetails');
 const rawTextBox = document.getElementById('rawTextBox');
 
-// Common non-name tokens that sometimes get merged into the masked cluster
-// (labels, punctuation-noise, currency, platform words) — used to trim the
-// edges of a detected cluster so we don't drag in "KONFIRMASI", "REKENING", etc.
 const NOISE_WORDS = new Set([
   'KONFIRMASI','APAKAH','DATA','DIBAWAH','DI','BAWAH','SUDAH','BENAR','BONAR','DAN','ANDA',
   'AKAN','MELANJUTKAN','TRANSAKSI','BCA','VIRTUAL','ACCOUNT','RINCIAN','TAGIHAN','TAGI',
@@ -576,24 +587,15 @@ const NOISE_WORDS = new Set([
   'QRIS','VA'
 ]);
 
-// A token counts as a "masked" fragment if it contains 2+ consecutive X's
-// (e.g. UJAXX, SARXXXXXX, KX, ADIXXX, WAHXXXX, RAGXX, FAUXXX).
 function isMaskedToken(tok){
   return /X{2,}/i.test(tok);
 }
 
-// Known prefix codes that typically precede the masked name (bank/e-wallet
-// virtual account prefixes). Not required, but boosts cluster confidence.
 const PREFIX_WORDS = new Set(['DNID','DNIB','QRIS','OVO','GOPAY','DANA','LINKAJA','SHOPEEPAY']);
 
-// Extract clusters of consecutive "name-like" tokens around masked tokens,
-// ignoring line breaks (OCR on tightly-kerned bank UIs often merges the whole
-// screen into one paragraph). We scan the full token stream, and whenever we
-// see a masked token, we grow a window left/right while neighbors still look
-// like name fragments (short, alphabetic/mask, not a known noise word).
 function tokenize(rawText){
   return rawText
-    .replace(/[^\w.]+/g, ' ')   // keep word chars only (drop stray punctuation/symbols)
+    .replace(/[^\w.]+/g, ' ')
     .split(/\s+/)
     .filter(Boolean);
 }
@@ -601,8 +603,8 @@ function tokenize(rawText){
 function looksLikeNameFragment(tok){
   const upper = tok.toUpperCase();
   if(NOISE_WORDS.has(upper)) return false;
-  if(/^\d+$/.test(upper)) return false;           // pure numbers (VA number, amounts)
-  if(upper.length > 12) return false;              // long merged junk
+  if(/^\d+$/.test(upper)) return false;
+  if(upper.length > 12) return false;
   return /^[A-Z0-9]+$/.test(upper);
 }
 
@@ -612,7 +614,6 @@ function findMaskedClusters(rawText){
   tokens.forEach((t, i) => { if(isMaskedToken(t)) maskedIdx.push(i); });
   if(maskedIdx.length === 0) return [];
 
-  // Group masked indices that are close together (within 4 tokens) into runs.
   const runs = [];
   let current = [maskedIdx[0]];
   for(let k=1;k<maskedIdx.length;k++){
@@ -627,11 +628,9 @@ function findMaskedClusters(rawText){
 
   const clusters = runs.map(run => {
     let start = run[0], end = run[run.length-1];
-    // grow left
     while(start > 0 && looksLikeNameFragment(tokens[start-1]) && (start-1 >= run[0]-3)){
       start--;
     }
-    // grow right
     while(end < tokens.length-1 && looksLikeNameFragment(tokens[end+1]) && (end+1 <= run[run.length-1]+3)){
       end++;
     }
@@ -642,7 +641,6 @@ function findMaskedClusters(rawText){
     return {text, score, maskedCount};
   });
 
-  // Dedupe identical clusters, sort best first.
   const seen = new Set();
   return clusters
     .filter(c => {
@@ -715,20 +713,35 @@ async function runOCR(file){
   }
 }
 
-// ---------------- diff engine (LCS char-level) ----------------
-function diffChars(a, b){
+// ---------------- masking-aware diff engine (LCS char-level) ----------------
+// Aturan: karakter "X" pada sisi Nama Validasi dianggap huruf yang sengaja
+// ditutup (masking) oleh sistem bank, jadi TIDAK dihitung sebagai perbedaan.
+// Hanya huruf yang benar-benar terbaca dan tidak cocok yang ditandai merah.
+function isMaskChar(c){
+  return c === 'X';
+}
+
+function diffCharsMasked(a, b){
   const n = a.length, m = b.length;
+  const eq = (i,j) => a[i]===b[j] || isMaskChar(b[j]);
   const dp = Array.from({length:n+1}, ()=>new Array(m+1).fill(0));
   for(let i=n-1;i>=0;i--){
     for(let j=m-1;j>=0;j--){
-      dp[i][j] = a[i]===b[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+      dp[i][j] = eq(i,j) ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
     }
   }
   let i=0,j=0; const opsA=[], opsB=[];
   while(i<n && j<m){
-    if(a[i]===b[j]){ opsA.push({t:'eq',c:a[i]}); opsB.push({t:'eq',c:b[j]}); i++; j++; }
-    else if(dp[i+1][j] >= dp[i][j+1]){ opsA.push({t:'del',c:a[i]}); i++; }
-    else { opsB.push({t:'add',c:b[j]}); j++; }
+    if(eq(i,j)){
+      const type = a[i]===b[j] ? 'eq' : 'mask';
+      opsA.push({t:type,c:a[i]});
+      opsB.push({t:type,c:b[j]});
+      i++; j++;
+    }else if(dp[i+1][j] >= dp[i][j+1]){
+      opsA.push({t:'del',c:a[i]}); i++;
+    }else{
+      opsB.push({t:'add',c:b[j]}); j++;
+    }
   }
   while(i<n){ opsA.push({t:'del',c:a[i]}); i++; }
   while(j<m){ opsB.push({t:'add',c:b[j]}); j++; }
@@ -737,14 +750,22 @@ function diffChars(a, b){
 
 function renderOps(ops){
   return ops.map(o=>{
-    const cls = o.t==='eq' ? 'ch-eq' : (o.t==='del' ? 'ch-del' : 'ch-add');
+    let cls;
+    if(o.t==='eq') cls='ch-eq';
+    else if(o.t==='mask') cls='ch-mask';
+    else if(o.t==='del') cls='ch-del';
+    else cls='ch-add';
     const ch = o.c === ' ' ? '&nbsp;' : escapeHtml(o.c);
     return '<span class="'+cls+'">'+ch+'</span>';
   }).join('');
 }
 
-// Build the reference string from "Nama Di Admin" (+ optional prefix/suffix), WITHOUT masking.
-// The comparison is direct: admin name vs validation text, word by word.
+// Sebuah rentang ops dianggap "cocok sepenuhnya" bila semua karakter adalah
+// eq (sama persis) atau mask (tertutup masking) — tidak ada del/add sisa.
+function opsFullyOk(opsA, opsB){
+  return opsA.every(o=>o.t==='eq'||o.t==='mask') && opsB.every(o=>o.t==='eq'||o.t==='mask');
+}
+
 function buildAdminReference(){
   const name = document.getElementById('fullName').value.trim();
   const prefix = document.getElementById('prefix').value.trim();
@@ -764,11 +785,16 @@ document.getElementById('validateBtn').addEventListener('click', ()=>{
   const adminNorm = cleanUpper(adminRaw).replace(/\s+/g,' ').trim();
   const validationNorm = cleanUpper(validationRaw).replace(/\s+/g,' ').trim();
 
-  const {opsA, opsB} = diffChars(adminNorm, validationNorm);
+  const {opsA, opsB} = diffCharsMasked(adminNorm, validationNorm);
   document.getElementById('diffLeft').innerHTML = renderOps(opsA) || '<span class="empty-note">— kosong —</span>';
   document.getElementById('diffRight').innerHTML = renderOps(opsB) || '<span class="empty-note">— kosong —</span>';
 
-  const isValid = adminNorm === validationNorm && adminNorm.length > 0;
+  const isValid = adminNorm.length > 0 && validationNorm.length > 0 && opsFullyOk(opsA, opsB);
+
+  // skor kecocokan: proporsi karakter Nama Di Admin yang cocok (persis / masking)
+  const totalChars = opsA.length;
+  const goodChars = opsA.filter(o=>o.t==='eq'||o.t==='mask').length;
+  const matchPercent = totalChars ? Math.round((goodChars/totalChars)*100) : 0;
 
   const seal = document.getElementById('sealIcon');
   const title = document.getElementById('verdictTitle');
@@ -777,13 +803,14 @@ document.getElementById('validateBtn').addEventListener('click', ()=>{
   seal.innerHTML = isValid
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="#0d2915" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="#3a0509" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>';
-  title.textContent = isValid ? 'NAMA VALID' : 'NAMA TIDAK SESUAI';
+  title.innerHTML = (isValid ? 'NAMA VALID' : 'NAMA TIDAK SESUAI') + ' <span class="match-badge">'+matchPercent+'% cocok</span>';
   title.className = 'verdict-title ' + (isValid ? 'valid' : 'invalid');
   sub.textContent = isValid
-    ? 'Nama Validasi cocok sepenuhnya dengan Nama Di Admin.'
-    : 'Ditemukan perbedaan antara Nama Di Admin dan Nama Validasi. Lihat rincian per segmen di bawah.';
+    ? 'Nama Validasi cocok dengan Nama Di Admin (bagian yang tertutup masking dianggap cocok).'
+    : 'Ditemukan huruf yang benar-benar berbeda atau hilang. Lihat kotak merah pada perbandingan & rincian segmen di bawah.';
 
-  // word-level (segment-level) breakdown — this drives the "Hasil Admin / Hasil Validasi" boxes
+  // rincian per-kata: hanya kata yang punya perbedaan NYATA (bukan sekadar
+  // tertutup masking) yang akan tampil di daftar ini.
   const listEl = document.getElementById('diffList');
   listEl.innerHTML = '';
   const adminWords = adminNorm.split(' ').filter(Boolean);
@@ -792,33 +819,25 @@ document.getElementById('validateBtn').addEventListener('click', ()=>{
   let diffCount = 0;
 
   for(let k=0;k<maxLen;k++){
-    const aw = adminWords[k] ?? '(tidak ada)';
-    const vw = validationWords[k] ?? '(tidak ada)';
-    if(aw !== vw){
+    const aw = adminWords[k] ?? '';
+    const vw = validationWords[k] ?? '';
+    const wordOps = diffCharsMasked(aw, vw);
+    const fullyOk = aw.length > 0 && vw.length > 0 && opsFullyOk(wordOps.opsA, wordOps.opsB);
+    if(!fullyOk){
       diffCount++;
-
-      // find the shortest matching prefix length between the two words,
-      // so we surface exactly the part that differs — e.g. "Muhamad" vs "MOCX" -> "Muh" vs "MOC"
-      let matchLen = 0;
-      const minLen = Math.min(aw.length, vw.length);
-      while(matchLen < minLen && aw[matchLen] === vw[matchLen]) matchLen++;
-
-      const adminSeg = matchLen > 0 ? aw.slice(0, matchLen + 1) : aw;
-      const validationSeg = matchLen > 0 ? vw.slice(0, matchLen + 1) : vw;
-
       const div = document.createElement('div');
       div.className = 'diff-item';
       div.innerHTML =
-        '<div class="seg-head"><span class="bullet">◆</span><span>Segmen ke-'+(k+1)+'</span></div>' +
+        '<div class="seg-head"><span class="bullet">◆</span><span>Segmen ke-'+(k+1)+' — berbeda</span></div>' +
         '<div class="seg-body">' +
-          '<div class="seg-cell admin"><div class="seg-label">Hasil Admin</div><div class="seg-val">'+escapeHtml(adminSeg)+'</div></div>' +
-          '<div class="seg-cell check"><div class="seg-label">Hasil Validasi</div><div class="seg-val">'+escapeHtml(validationSeg)+'</div></div>' +
+          '<div class="seg-cell admin"><div class="seg-label">Hasil Admin</div><div class="seg-val">'+(renderOps(wordOps.opsA) || '<span class="empty-note">(tidak ada)</span>')+'</div></div>' +
+          '<div class="seg-cell check"><div class="seg-label">Hasil Validasi</div><div class="seg-val">'+(renderOps(wordOps.opsB) || '<span class="empty-note">(tidak ada)</span>')+'</div></div>' +
         '</div>';
       listEl.appendChild(div);
     }
   }
   if(diffCount === 0){
-    listEl.innerHTML = '<p class="empty-note">Tidak ada perbedaan segmen — seluruh bagian cocok.</p>';
+    listEl.innerHTML = '<p class="empty-note">Tidak ada segmen yang benar-benar berbeda — seluruh bagian cocok (termasuk yang tertutup masking).</p>';
   }
 
   document.getElementById('resultWrap').style.display = 'block';
