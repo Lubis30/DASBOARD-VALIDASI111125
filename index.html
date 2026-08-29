@@ -320,9 +320,79 @@
   .legend-swatch.mask{background:rgba(212,175,55,0.2);color:var(--gold-light);border-bottom:2px dotted var(--gold-dim);}
   .legend-swatch.diff{background:rgba(226,39,58,0.25);color:#ffb3ba;}
 
-  .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:26px;}
-  @media (max-width:760px){.compare-grid{grid-template-columns:1fr;}}
-  .compare-col .label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dim);margin-bottom:9px;font-weight:700;}
+  /* ---- ringkasan kecocokan ---- */
+  .stat-row{
+    display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px;
+  }
+  .stat-chip{
+    flex:1;min-width:150px;
+    background:#050a16;border:1px solid var(--line-blue);border-radius:12px;
+    padding:13px 16px;position:relative;overflow:hidden;
+  }
+  .stat-chip::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  }
+  .stat-chip.st-total::before{background:var(--blue-glow);}
+  .stat-chip.st-match::before{background:var(--gold);}
+  .stat-chip.st-mask::before{background:var(--gold-dim);}
+  .stat-chip.st-diff::before{background:var(--bad);}
+  .stat-chip .stat-num{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--ink);line-height:1;}
+  .stat-chip .stat-lbl{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-faint);margin-top:6px;font-weight:600;}
+  .stat-chip.st-diff .stat-num{color:#ff8f9a;}
+  .stat-chip.st-match .stat-num{color:var(--ok-glow);}
+
+  /* ---- grid perbandingan karakter sejajar ---- */
+  .align-wrap{
+    background:#050a16;border:1px solid var(--line-blue);border-radius:14px;
+    padding:20px 22px 18px;margin-bottom:26px;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,0.55);
+  }
+  .align-wrap .align-title{
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dim);
+    font-weight:700;margin:0 0 16px;display:flex;align-items:center;gap:9px;
+  }
+  .align-wrap .align-title::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);}
+  .align-scroll{overflow-x:auto;padding-bottom:6px;}
+  .align-scroll::-webkit-scrollbar{height:6px;}
+  .align-scroll::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:6px;}
+  .align-grid{display:flex;align-items:flex-start;min-width:min-content;}
+  .align-row-labels{
+    display:flex;flex-direction:column;gap:6px;padding-right:14px;margin-right:12px;
+    border-right:1px dashed var(--line-blue);flex-shrink:0;
+  }
+  .align-row-labels span{
+    font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-faint);font-weight:700;
+    height:38px;display:flex;align-items:center;white-space:nowrap;
+  }
+  .align-row-labels span:first-child{color:#8fb3ff;}
+  .align-row-labels span:last-child{color:var(--gold-light);}
+  .align-col{display:flex;flex-direction:column;gap:6px;margin:0 2px;flex-shrink:0;}
+  .align-gap{width:14px;flex-shrink:0;}
+  .align-cell{
+    width:27px;height:38px;display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;
+    border-radius:7px;color:var(--ink);background:rgba(255,255,255,0.04);
+    border:1px solid var(--line-blue);transition:transform .15s;
+  }
+  .align-dash{color:var(--ink-faint);font-weight:400;}
+  .align-mark{height:14px;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;}
+  .align-col.align-eq .align-cell{background:rgba(255,255,255,0.05);border-color:var(--line-blue);}
+  .align-col.align-eq .align-mark{color:var(--ok-glow);}
+  .align-col.align-mask .align-cell{background:rgba(212,175,55,0.16);border-color:var(--line-strong);color:var(--gold-light);}
+  .align-col.align-mask .align-cell.top{border-bottom:2px dotted var(--gold-dim);}
+  .align-col.align-mask .align-mark{color:var(--gold-light);}
+  .align-col.align-del .align-cell.top,
+  .align-col.align-add .align-cell.bot{
+    background:rgba(226,39,58,0.22);border-color:rgba(226,39,58,0.55);color:#ffd0d4;
+  }
+  .align-col.align-del .align-cell.bot,
+  .align-col.align-add .align-cell.top{
+    background:rgba(226,39,58,0.06);border:1px dashed rgba(226,39,58,0.4);
+  }
+  .align-col.align-del .align-mark, .align-col.align-add .align-mark{color:var(--bad);}
+  .align-col:hover .align-cell{transform:translateY(-2px);}
+
+  .compare-grid{display:none;}
   .diff-box{
     font-family:'JetBrains Mono',monospace;font-size:14.5px;line-height:2.1;
     background:#050a16;border:1px solid var(--line-blue);border-radius:12px;
@@ -465,14 +535,14 @@
           <span class="legend-item"><span class="legend-swatch diff">Aa</span> Benar-benar berbeda / hilang</span>
         </div>
 
-        <div class="compare-grid">
-          <div class="compare-col">
-            <div class="label">Nama Di Admin</div>
-            <div class="diff-box" id="diffLeft"></div>
-          </div>
-          <div class="compare-col">
-            <div class="label">Nama Validasi</div>
-            <div class="diff-box" id="diffRight"></div>
+        <div class="stat-row" id="statRow"></div>
+
+        <div class="align-wrap">
+          <p class="align-title">Perbandingan Huruf Sejajar — Admin vs Validasi</p>
+          <div class="align-scroll">
+            <div class="align-grid" id="alignGrid">
+              <div class="align-row-labels"><span>Admin</span><span>Validasi</span></div>
+            </div>
           </div>
         </div>
 
@@ -721,6 +791,10 @@ function isMaskChar(c){
   return c === 'X';
 }
 
+// Menghasilkan SATU deret gabungan yang posisinya benar-benar sejajar antara
+// Nama Di Admin (a) dan Nama Validasi (b), sehingga kolom ke-k pada Admin
+// selalu berpasangan langsung dengan kolom ke-k pada Validasi. Ini yang
+// dipakai untuk menggambar grid perbandingan huruf-per-huruf.
 function diffCharsMasked(a, b){
   const n = a.length, m = b.length;
   const eq = (i,j) => a[i]===b[j] || isMaskChar(b[j]);
@@ -730,40 +804,84 @@ function diffCharsMasked(a, b){
       dp[i][j] = eq(i,j) ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
     }
   }
-  let i=0,j=0; const opsA=[], opsB=[];
+  let i=0,j=0; const merged=[];
   while(i<n && j<m){
     if(eq(i,j)){
       const type = a[i]===b[j] ? 'eq' : 'mask';
-      opsA.push({t:type,c:a[i]});
-      opsB.push({t:type,c:b[j]});
+      merged.push({a:a[i], b:b[j], t:type});
       i++; j++;
     }else if(dp[i+1][j] >= dp[i][j+1]){
-      opsA.push({t:'del',c:a[i]}); i++;
+      merged.push({a:a[i], b:null, t:'del'}); i++;
     }else{
-      opsB.push({t:'add',c:b[j]}); j++;
+      merged.push({a:null, b:b[j], t:'add'}); j++;
     }
   }
-  while(i<n){ opsA.push({t:'del',c:a[i]}); i++; }
-  while(j<m){ opsB.push({t:'add',c:b[j]}); j++; }
-  return {opsA, opsB};
+  while(i<n){ merged.push({a:a[i], b:null, t:'del'}); i++; }
+  while(j<m){ merged.push({a:null, b:b[j], t:'add'}); j++; }
+  return merged;
 }
 
-function renderOps(ops){
-  return ops.map(o=>{
+// Sebuah deret gabungan dianggap "cocok sepenuhnya" bila setiap kolom
+// berstatus eq (sama persis) atau mask (tertutup masking) — tidak ada
+// kolom del/add (huruf yang benar-benar hilang atau berbeda).
+function isFullyOk(merged){
+  return merged.length>0 && merged.every(o=>o.t==='eq'||o.t==='mask');
+}
+
+// Statistik ringkas dari deret gabungan, tidak menghitung spasi antar-kata
+// sebagai "karakter" agar persentase kecocokan mencerminkan isi nama saja.
+function alignStats(merged){
+  const meaningful = merged.filter(o => !(o.t==='eq' && o.a===' ' && o.b===' '));
+  const total = meaningful.length;
+  const eqCount = meaningful.filter(o=>o.t==='eq').length;
+  const maskCount = meaningful.filter(o=>o.t==='mask').length;
+  const diffCount = meaningful.filter(o=>o.t==='del'||o.t==='add').length;
+  const matchPercent = total ? Math.round(((eqCount+maskCount)/total)*100) : 0;
+  return {total, eqCount, maskCount, diffCount, matchPercent};
+}
+
+// Render teks datar (dipakai sebagai fallback / untuk keperluan lain).
+function renderOps(merged, side){
+  return merged.map(o=>{
+    const c = side==='a' ? o.a : o.b;
+    if(c===null) return '';
     let cls;
     if(o.t==='eq') cls='ch-eq';
     else if(o.t==='mask') cls='ch-mask';
     else if(o.t==='del') cls='ch-del';
     else cls='ch-add';
-    const ch = o.c === ' ' ? '&nbsp;' : escapeHtml(o.c);
+    const ch = c === ' ' ? '&nbsp;' : escapeHtml(c);
     return '<span class="'+cls+'">'+ch+'</span>';
   }).join('');
 }
 
-// Sebuah rentang ops dianggap "cocok sepenuhnya" bila semua karakter adalah
-// eq (sama persis) atau mask (tertutup masking) — tidak ada del/add sisa.
-function opsFullyOk(opsA, opsB){
-  return opsA.every(o=>o.t==='eq'||o.t==='mask') && opsB.every(o=>o.t==='eq'||o.t==='mask');
+// Render grid perbandingan huruf sejajar: dua baris (Admin di atas,
+// Validasi di bawah) dengan setiap kolom benar-benar berpasangan posisinya,
+// sehingga perbedaan langsung terlihat pada kolom yang sama — bukan hanya
+// warna pada teks yang mengalir bebas.
+function renderAlignGrid(merged, targetEl){
+  const labelsHtml = '<div class="align-row-labels"><span>Admin</span><span>Validasi</span></div>';
+  if(merged.length === 0){
+    targetEl.innerHTML = labelsHtml + '<span class="empty-note" style="align-self:center;">— tidak ada data —</span>';
+    return;
+  }
+  let html = labelsHtml;
+  merged.forEach(item=>{
+    if(item.t==='eq' && item.a===' ' && item.b===' '){
+      html += '<div class="align-gap"></div>';
+      return;
+    }
+    const topChar = item.a===null ? '' : (item.a===' ' ? '' : escapeHtml(item.a));
+    const botChar = item.b===null ? '' : (item.b===' ' ? '' : escapeHtml(item.b));
+    const mark = (item.t==='eq'||item.t==='mask') ? '✓' : '✕';
+    html +=
+      '<div class="align-col align-'+item.t+'">' +
+        '<div class="align-cell top">'+(topChar || '<span class="align-dash">–</span>')+'</div>' +
+        '<div class="align-cell bot">'+(botChar || '<span class="align-dash">–</span>')+'</div>' +
+        '<div class="align-mark">'+mark+'</div>' +
+      '</div>';
+  });
+  targetEl.innerHTML = html;
 }
 
 function buildAdminReference(){
@@ -785,16 +903,19 @@ document.getElementById('validateBtn').addEventListener('click', ()=>{
   const adminNorm = cleanUpper(adminRaw).replace(/\s+/g,' ').trim();
   const validationNorm = cleanUpper(validationRaw).replace(/\s+/g,' ').trim();
 
-  const {opsA, opsB} = diffCharsMasked(adminNorm, validationNorm);
-  document.getElementById('diffLeft').innerHTML = renderOps(opsA) || '<span class="empty-note">— kosong —</span>';
-  document.getElementById('diffRight').innerHTML = renderOps(opsB) || '<span class="empty-note">— kosong —</span>';
+  const merged = diffCharsMasked(adminNorm, validationNorm);
+  renderAlignGrid(merged, document.getElementById('alignGrid'));
 
-  const isValid = adminNorm.length > 0 && validationNorm.length > 0 && opsFullyOk(opsA, opsB);
+  const isValid = adminNorm.length > 0 && validationNorm.length > 0 && isFullyOk(merged);
+  const stats = alignStats(merged);
+  const matchPercent = stats.matchPercent;
 
-  // skor kecocokan: proporsi karakter Nama Di Admin yang cocok (persis / masking)
-  const totalChars = opsA.length;
-  const goodChars = opsA.filter(o=>o.t==='eq'||o.t==='mask').length;
-  const matchPercent = totalChars ? Math.round((goodChars/totalChars)*100) : 0;
+  const statRow = document.getElementById('statRow');
+  statRow.innerHTML =
+    '<div class="stat-chip st-total"><div class="stat-num">'+stats.total+'</div><div class="stat-lbl">Total Huruf Dibandingkan</div></div>' +
+    '<div class="stat-chip st-match"><div class="stat-num">'+(stats.eqCount+stats.maskCount)+'</div><div class="stat-lbl">Huruf Cocok</div></div>' +
+    '<div class="stat-chip st-mask"><div class="stat-num">'+stats.maskCount+'</div><div class="stat-lbl">Tertutup Masking</div></div>' +
+    '<div class="stat-chip st-diff"><div class="stat-num">'+stats.diffCount+'</div><div class="stat-lbl">Benar-Benar Berbeda</div></div>';
 
   const seal = document.getElementById('sealIcon');
   const title = document.getElementById('verdictTitle');
@@ -821,8 +942,8 @@ document.getElementById('validateBtn').addEventListener('click', ()=>{
   for(let k=0;k<maxLen;k++){
     const aw = adminWords[k] ?? '';
     const vw = validationWords[k] ?? '';
-    const wordOps = diffCharsMasked(aw, vw);
-    const fullyOk = aw.length > 0 && vw.length > 0 && opsFullyOk(wordOps.opsA, wordOps.opsB);
+    const wordMerged = diffCharsMasked(aw, vw);
+    const fullyOk = aw.length > 0 && vw.length > 0 && isFullyOk(wordMerged);
     if(!fullyOk){
       diffCount++;
       const div = document.createElement('div');
@@ -830,8 +951,8 @@ document.getElementById('validateBtn').addEventListener('click', ()=>{
       div.innerHTML =
         '<div class="seg-head"><span class="bullet">◆</span><span>Segmen ke-'+(k+1)+' — berbeda</span></div>' +
         '<div class="seg-body">' +
-          '<div class="seg-cell admin"><div class="seg-label">Hasil Admin</div><div class="seg-val">'+(renderOps(wordOps.opsA) || '<span class="empty-note">(tidak ada)</span>')+'</div></div>' +
-          '<div class="seg-cell check"><div class="seg-label">Hasil Validasi</div><div class="seg-val">'+(renderOps(wordOps.opsB) || '<span class="empty-note">(tidak ada)</span>')+'</div></div>' +
+          '<div class="seg-cell admin"><div class="seg-label">Hasil Admin</div><div class="seg-val">'+(renderOps(wordMerged,'a') || '<span class="empty-note">(tidak ada)</span>')+'</div></div>' +
+          '<div class="seg-cell check"><div class="seg-label">Hasil Validasi</div><div class="seg-val">'+(renderOps(wordMerged,'b') || '<span class="empty-note">(tidak ada)</span>')+'</div></div>' +
         '</div>';
       listEl.appendChild(div);
     }
